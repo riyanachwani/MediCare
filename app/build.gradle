@@ -1,0 +1,54 @@
+plugins {
+    alias(libs.plugins.android.application)
+    alias(libs.plugins.kotlin.android)
+}
+
+android {
+    namespace "com.example.patientapp"
+    compileSdk 35
+
+    defaultConfig {
+        applicationId "com.example.patientapp"
+        minSdk 24
+        targetSdk 35
+        versionCode 1
+        versionName "1.0"
+
+        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_18
+        targetCompatibility = JavaVersion.VERSION_18
+        coreLibraryDesugaringEnabled = true // Required for Java 8+ support
+    }
+
+    kotlinOptions {
+        jvmTarget = "18"
+    }
+}
+
+dependencies {
+    implementation libs.androidx.core.ktx
+    implementation libs.androidx.appcompat
+    implementation libs.material
+    implementation libs.androidx.activity
+    implementation libs.androidx.constraintlayout
+    testImplementation libs.junit
+    androidTestImplementation libs.androidx.junit
+    androidTestImplementation libs.androidx.espresso.core
+
+    // ✅ MCP SDK
+    implementation 'io.modelcontextprotocol.sdk:mcp:0.7.0'
+
+
+    // ✅ Java 8+ Desugaring support
+    coreLibraryDesugaring "com.android.tools:desugar_jdk_libs:2.0.3"
+}
