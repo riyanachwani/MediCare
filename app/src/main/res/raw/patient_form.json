@@ -1,0 +1,28 @@
+{
+  "resourceType": "Questionnaire",
+  "id": "patient-registration",
+  "title": "Patient Registration Form",
+  "status": "active",
+  "item": [
+    {
+      "linkId": "name",
+      "text": "Full Name",
+      "type": "string"
+    },
+    {
+      "linkId": "age",
+      "text": "Age",
+      "type": "integer"
+    },
+    {
+      "linkId": "gender",
+      "text": "Gender",
+      "type": "choice",
+      "answerOption": [
+        { "valueString": "Male" },
+        { "valueString": "Female" },
+        { "valueString": "Other" }
+      ]
+    }
+  ]
+}
