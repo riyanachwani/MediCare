@@ -9,8 +9,6 @@ MediCare - AI-Powered Healthcare App
 ## `Description`
 MediCare is a modern Android application integrating **FHIR Smart Data Capture (SDC)** for structured patient data collection and **Model Context Protocol (MCP)** for AI-powered chat. Built using Kotlin, it provides healthcare professionals with an intuitive solution for patient data entry, secure storage, and real-time assistance via AI chat.  
 
-The app features **dynamic FHIR-compliant forms**, **secure local data storage**, and an **MCP-based AI chatbot** for healthcare support.
-
 ## `Features`
 - **FHIR-Compliant Dynamic Forms**: Capture patient data using **FHIR SDC**  
 - **AI-Powered Chat Assistant**: **MCP Client** provides AI-driven healthcare responses  
