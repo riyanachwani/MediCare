@@ -30,6 +30,17 @@ android {
         coreLibraryDesugaringEnabled = true // Required for Java 8+ support
     }
 
+
+    packagingOptions {
+        exclude 'META-INF/ASL-2.0.txt'
+        exclude 'META-INF/LGPL-3.0.txt'
+        exclude 'META-INF/LICENSE'
+        exclude 'META-INF/LICENSE.txt'
+        exclude 'META-INF/NOTICE'
+        exclude 'META-INF/NOTICE.txt'
+    }
+
+
     kotlinOptions {
         jvmTarget = "18"
     }
@@ -45,10 +56,18 @@ dependencies {
     androidTestImplementation libs.androidx.junit
     androidTestImplementation libs.androidx.espresso.core
 
+    // ✅ AndroidX Core Libraries (for Java)
+    implementation 'androidx.appcompat:appcompat:1.6.1'
+    implementation 'androidx.lifecycle:lifecycle-viewmodel:2.6.2'
+    implementation 'androidx.lifecycle:lifecycle-runtime:2.6.2'
+    implementation 'com.google.code.gson:gson:2.8.9'
+
+    // ✅ Google FHIR SDK for Java
+    implementation 'com.google.android.fhir:engine:1.0.0'
+    implementation 'com.google.android.fhir:data-capture:1.1.0'
+
     // ✅ MCP SDK
-    implementation 'io.modelcontextprotocol.sdk:mcp:0.7.0'
-
-
+    implementation 'io.modelcontextprotocol:kotlin-sdk:0.3.0'
     // ✅ Java 8+ Desugaring support
     coreLibraryDesugaring "com.android.tools:desugar_jdk_libs:2.0.3"
 }
