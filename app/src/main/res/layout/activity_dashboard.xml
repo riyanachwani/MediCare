@@ -1,32 +1,77 @@
-<?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical"
     android:padding="16dp">
 
+    <!-- Logout Button -->
+    <Button
+        android:id="@+id/btnLogout"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Logout"
+        android:layout_alignParentEnd="true"
+        android:layout_marginEnd="16dp"
+        android:layout_marginTop="18dp" />
+
+    <!-- Main Content Container -->
     <FrameLayout
         android:id="@+id/container"
         android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1" />
+        android:layout_height="match_parent"
+        android:layout_below="@id/btnLogout"
+        android:layout_above="@id/fetch_data_button"
+        android:layout_marginTop="16dp" />
 
+    <!-- Floating Action Button (Chat) - Now at Bottom Right -->
+    <com.google.android.material.floatingactionbutton.FloatingActionButton
+        android:id="@+id/fabChat"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:src="@drawable/chat_icon"
+        android:contentDescription="Chat"
+        android:layout_alignParentEnd="true"
+        android:layout_alignParentBottom="true"
+        android:layout_margin="16dp"
+        app:tint="@null" />
+
+    <!-- Submit Button (Above Fetch Data Button) -->
     <Button
         android:id="@+id/submit_button"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Submit" />
+        android:text="Submit"
+        android:layout_above="@id/fetch_data_button"
+        android:layout_marginBottom="10dp"/>
 
+    <!-- Fetch Data Button (Bottom of Screen) -->
     <Button
         android:id="@+id/fetch_data_button"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Fetch Data" />
+        android:text="Fetch Data"
+        android:layout_above="@id/fabChat"
+        android:layout_marginBottom="16dp"/>
 
+    <!-- Send Message Button (Moved Above FAB) -->
+    <Button
+        android:id="@+id/btnSendMessage"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Send Message"
+        android:layout_above="@id/submit_button"
+        android:layout_marginBottom="10dp" />
+
+    <!-- Text Box to Display Retrieved FHIR Data -->
     <TextView
         android:id="@+id/fhir_data_text"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="16dp" />
+        android:text="Fetched FHIR Data will appear here..."
+        android:visibility="gone"
+        android:layout_below="@id/container"
+        android:padding="10dp"
+        android:background="@android:color/darker_gray"
+        android:textColor="@android:color/white" />
 
-</LinearLayout>
+</RelativeLayout>

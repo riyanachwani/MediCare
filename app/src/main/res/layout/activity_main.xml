@@ -1,29 +1,61 @@
 <?xml version="1.0" encoding="utf-8"?>
-    <LinearLayout
-        xmlns:android="http://schemas.android.com/apk/res/android"
-        android:id="@+id/main"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:orientation="vertical"
-        android:gravity="center"
-        android:padding="16dp">
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:gravity="center"
+    android:background="@color/white"
+    android:padding="20dp">
 
+    <!-- Top Image Banner -->
+    <ImageView
+        android:id="@+id/bannerImage"
+        android:layout_width="match_parent"
+        android:layout_height="243dp"
+        android:layout_marginBottom="20dp"
+        android:contentDescription="Landing Page Banner"
+        android:scaleType="centerCrop"
+        android:src="@drawable/logo" />
+
+    <!-- Welcome Text -->
+    <TextView
+        android:id="@+id/welcomeText"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Welcome to Hikigai"
+        android:textSize="24sp"
+        android:textStyle="bold"
+        android:textColor="@android:color/black"
+        android:layout_marginBottom="10dp"/>
+
+    <TextView
+        android:id="@+id/subText"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Your AI-powered healthcare assistant."
+        android:textSize="16sp"
+        android:textColor="@android:color/darker_gray"
+        android:textAlignment="center"
+        android:layout_marginBottom="30dp"/>
+
+    <!-- Signup Button -->
     <Button
         android:id="@+id/btnGoToSignup"
-        android:layout_width="wrap_content"
+        android:layout_width="match_parent"
         android:layout_height="60dp"
-        android:text="Go to Signup"
+        android:text="Sign Up"
         android:textSize="18sp"
         android:padding="12dp"
         android:textColor="@android:color/white"
         android:background="@drawable/btn_background"
         android:elevation="4dp"/>
 
+    <!-- Login Button -->
     <Button
         android:id="@+id/btnGoToLogin"
-        android:layout_width="wrap_content"
+        android:layout_width="match_parent"
         android:layout_height="60dp"
-        android:text="Go to Login"
+        android:text="Login"
         android:layout_marginTop="16dp"
         android:textSize="18sp"
         android:padding="12dp"
@@ -31,4 +63,4 @@
         android:background="@drawable/btn_background"
         android:elevation="4dp"/>
 
-    </LinearLayout>
+</LinearLayout>
