@@ -37,7 +37,7 @@ Ensure you have:
 ## `Installation`
 1. Clone the repository
 ```bash
-git clone https://github.com/yourusername/MediCare.git  
+git clone https://github.com/riyanachwani/MediCare.git  
 cd MediCare  
 ```
 2. Open the project in Android Studio  
