@@ -32,6 +32,9 @@
             android:exported="true" />
         <activity android:name=".LoginActivity"/>
         <activity android:name=".DashboardActivity"/>
+        <activity
+            android:name=".ChatActivity"
+            android:parentActivityName=".DashboardActivity" />
 
         <!-- ✅ OAuth2 Redirect Activity (Required for AppAuth) -->
         <activity android:name="net.openid.appauth.RedirectUriReceiverActivity"
