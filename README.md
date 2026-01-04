@@ -1,126 +1,88 @@
-<h1 align="center">
-  <a href="#MediCare"></a>
-  MediCare🏥
-</h1>
+# MediCare
 
-## `Project Title`
-MediCare - AI-Powered Healthcare App
+An Android (Kotlin) healthcare app that collects patient data through **FHIR Structured Data Capture (SDC)** forms, with user sign-up/login against a REST backend and a real-time WebSocket channel. An AI chat assistant built on the **Model Context Protocol (MCP)** Kotlin SDK is in progress.
 
-## `Description`
-MediCare is a modern Android application integrating **FHIR Smart Data Capture (SDC)** for structured patient data collection and **Model Context Protocol (MCP)** for AI-powered chat. Built using Kotlin, it provides healthcare professionals with an intuitive solution for patient data entry, secure storage, and real-time assistance via AI chat.  
+## Overview
 
-## `Features`
-- **FHIR-Compliant Dynamic Forms**: Capture patient data using **FHIR SDC**  
-- **AI-Powered Chat Assistant**: **MCP Client** provides AI-driven healthcare responses  
-- **Secure Local Data Storage**: Retrieve patient data efficiently  
-- **User Authentication**: Signup & login for personalized access  
-- **Real-Time Data Retrieval**: View saved patient data instantly  
-- **User-Friendly Interface**: Simple and intuitive navigation  
+MediCare is aimed at healthcare workflows where patient information needs to be captured in a standard, interoperable format. Users register and sign in, then fill out a patient registration questionnaire rendered by the Google Android FHIR Data Capture library. The dashboard also keeps a WebSocket connection open to exchange messages in real time.
 
-## `Prerequisites`
-Ensure you have:  
-- **Android Studio (latest version)**  
-- **Android Emulator or Physical Device** (Android 6.0+ recommended)  
-- **Internet Connectivity** (for MCP AI Chat)  
-- **MCP Server Running**  
+## Features
 
-## `Tech Stack Used`
-- **Language**: Kotlin  
-- **Minimum SDK**: Android API Level 24 (Android 7.0)  
-- **Target SDK**: Android API Level 35  
-- **Key Libraries**:  
-  - **Google FHIR Data Capture** (For patient form handling)  
-  - **Model Context Protocol (MCP)** (For AI chat integration)  
-  - **Retrofit + Coroutines** (Networking)  
-  - **Jetpack Components** (ViewModel, LiveData, Navigation)  
+- **Sign up and log in**: the signup screen collects patient details (name, email, password, mobile, date of birth, address, city, sex) and posts them to the backend; login exchanges email/password for an access token.
+- **Persistent session**: the login state and access token are stored in `SharedPreferences`, so logged-in users go straight to the dashboard on launch.
+- **FHIR SDC questionnaire**: a FHIR `Questionnaire` (`res/raw/patient_form.json`, "Patient Registration Form" with full name, age and gender) is rendered with `QuestionnaireFragment`, and submitting it produces a FHIR `QuestionnaireResponse`.
+- **Real-time WebSocket messaging**: OkHttp WebSocket client with keep-alive pings, connect timeout and automatic reconnect on timeouts; incoming plain-text or JSON messages are shown on the dashboard.
+- **Logout**: calls the backend logout endpoint with the bearer token and clears the local session.
+- **Notifications helper**: a notification channel and helper for WebSocket notifications (Android 8.0+).
 
-## `Installation`
-1. Clone the repository
-```bash
-git clone https://github.com/riyanachwani/MediCare.git  
-cd MediCare  
+## Project status
+
+This project is a work in progress:
+
+- `ChatActivity` (MCP AI chat) is scaffolded with the MCP Kotlin SDK client but is not wired up yet, and it is not registered in `AndroidManifest.xml`.
+- "Fetch Data" currently shows simulated data; submitted questionnaire responses are not yet persisted to a FHIR store.
+- The WebSocket URL in `Constants.kt` points to a public echo server for testing.
+
+## Tech stack
+
+| Area | Details |
+| --- | --- |
+| Language | Kotlin 2.0.21 (JVM target 18) |
+| Build | Android Gradle Plugin 8.9.0, Gradle 8.11.1 |
+| SDK levels | `minSdk 24`, `targetSdk 35`, `compileSdk 35` |
+| FHIR | `com.google.android.fhir:data-capture:1.1.0`, `com.google.android.fhir:engine:1.0.0` |
+| AI chat | `io.modelcontextprotocol:kotlin-sdk:0.3.0` |
+| Networking | OkHttp 4.12.0 (+ logging interceptor), WebSockets |
+| Async / JSON | Kotlin Coroutines 1.6.4, kotlinx-serialization-json 1.5.1, Gson 2.8.9 |
+| UI | AndroidX AppCompat, Material Components, ConstraintLayout, XML layouts |
+
+## Project structure
+
 ```
-2. Open the project in Android Studio  
-
-3. Build & run the application on an emulator or physical device  
-
-4. Start MCP Server for AI Chat  
-cd path/to/mcp/server  
-node dist/index.js  
-
-5. Test AI Chat & FHIR Forms! 🎉  
-
-## `Project Structure`
-app/  
-├── src/  
-│   ├── main/  
-│   │   ├── java/com/example/patientapp/  
-│   │   │   ├── MainActivity.kt        # App entry point  
-│   │   │   ├── SignupActivity.kt      # User Signup  
-│   │   │   ├── LoginActivity.kt       # User Login  
-│   │   │   ├── DashboardActivity.kt   # FHIR Form & Data Storage  
-│   │   │   ├── ChatActivity.kt        # MCP Chat Client  
-│   │   └── res/  
-│   │       ├── layout/  
-│   │       │   ├── activity_main.xml  
-│   │       │   ├── activity_signup.xml  
-│   │       │   ├── activity_login.xml  
-│   │       │   ├── activity_dashboard.xml  
-│   │       │   ├── activity_chat.xml  
-│   │       └── raw/  
-│   │           └── patient_form.json    # FHIR questionnaire definition  
-
-## `Usage`
-1. Launch the app  
-2. Fill out the patient questionnaire using FHIR SDC  
-3. Submit the form to save patient data  
-4. Use the "Fetch Data" button to retrieve stored data  
-5. Tap the "Chat" button to interact with the AI assistant  
-
-## `Dependencies`
-Add these dependencies in `build.gradle`:
-
-dependencies {  
-    // AndroidX Core  
-    implementation 'androidx.core:core-ktx:1.12.0'  
-    implementation 'androidx.appcompat:appcompat:1.6.1'  
-
-    // Google Material Components  
-    implementation 'com.google.android.material:material:1.11.0'  
-
-    // FHIR SDK for SDC Forms  
-    implementation 'com.google.android.fhir:datacapture:1.1.0'  
-
-    // MCP SDK (AI Chat)  
-    implementation 'io.modelcontextprotocol.sdk:mcp:0.7.0'  
-}  
-
-## `Contributing`
-1. Fork the repository  
-2. Create your feature branch
-``` bash
-git checkout -b feature/NewFeature  
+app/src/main/
+├── AndroidManifest.xml
+├── java/com/example/patientapp/
+│   ├── MainActivity.kt         # Entry point: routes to Dashboard if logged in, else Login/Signup
+│   ├── SignupActivity.kt       # Patient registration form posted to the backend
+│   ├── LoginActivity.kt        # Login, stores access token in SharedPreferences
+│   ├── DashboardActivity.kt    # FHIR SDC questionnaire, WebSocket messages, logout
+│   ├── ChatActivity.kt         # MCP chat screen (in progress)
+│   ├── WebSocketServices.kt    # OkHttp WebSocket client with reconnect logic
+│   ├── NotificationHelper.kt   # Notification channel and helper
+│   └── Constants.kt            # WebSocket URL
+└── res/
+    ├── layout/                 # activity_main, signup, login, dashboard, chat
+    └── raw/patient_form.json   # FHIR Questionnaire definition
 ```
-4. Commit your changes
-``` bash
-git commit -m 'Add NewFeature'  
-```
-6. Push to the branch  
-``` bash
-git push origin feature/NewFeature  
-```
-7. Open a Pull Request  
 
-## `Future Enhancements`
-✅ **Jetpack Compose UI (Replacing XML Layouts)**  
-✅ **Cloud Storage Integration (FHIR Server Support)**  
-✅ **Role-Based Access (Admin & Users)**  
-✅ **Dark Mode & UI Enhancements**  
+## Getting started
 
-## `Acknowledgments`
-- **Google FHIR Data Capture Library**  
-- **Model Context Protocol (MCP) Team**  
-- **Android Development Community**  
+### Prerequisites
 
-## `Project Link`
-🔗 **GitHub Repository:** [https://github.com/riyanachwani/MediCare](https://github.com/riyanachwani/MediCare)
+- Android Studio (a version that supports AGP 8.9)
+- JDK 18 or newer
+- An Android device or emulator running Android 7.0 (API 24) or higher
+
+### Run the app
+
+1. Clone the repository:
+   ```bash
+   git clone https://github.com/riyanachwani/MediCare.git
+   cd MediCare
+   ```
+2. Open the project in Android Studio and let Gradle sync.
+3. Configure the backend:
+   - The signup, login and logout endpoints are set in `SignupActivity.kt`, `LoginActivity.kt` and `DashboardActivity.kt`. Point them to your own backend. Login expects a JSON response containing an `access_token`.
+   - Set `WEBSOCKET_URL` in `Constants.kt` to your WebSocket server.
+4. Run the `app` configuration on a device or emulator.
+
+## Usage
+
+1. Launch the app and sign up or log in.
+2. On the dashboard, fill out the patient registration questionnaire and tap **Submit**.
+3. Tap **Send Message** to push a test message over the WebSocket; received messages appear on the dashboard.
+4. Tap **Logout** to end the session.
+
+## Author
+
+**Riya Nachwani** - [github.com/riyanachwani](https://github.com/riyanachwani)
