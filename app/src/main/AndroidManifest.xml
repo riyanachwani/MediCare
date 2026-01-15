@@ -2,7 +2,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
-    <!-- Add Internet Permissions -->
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
@@ -28,25 +27,19 @@
             </intent-filter>
         </activity>
 
-        <activity android:name=".SignupActivity"
-            android:exported="true" />
-        <activity android:name=".LoginActivity"/>
-        <activity android:name=".DashboardActivity"/>
+        <activity
+            android:name=".SignupActivity"
+            android:exported="false" />
+        <activity
+            android:name=".LoginActivity"
+            android:exported="false" />
+        <activity
+            android:name=".DashboardActivity"
+            android:exported="false" />
         <activity
             android:name=".ChatActivity"
+            android:exported="false"
             android:parentActivityName=".DashboardActivity" />
-
-        <!-- ✅ OAuth2 Redirect Activity (Required for AppAuth) -->
-        <activity android:name="net.openid.appauth.RedirectUriReceiverActivity"
-            android:exported="true">
-            <intent-filter>
-                <action android:name="android.intent.action.VIEW"/>
-                <category android:name="android.intent.category.DEFAULT"/>
-                <category android:name="android.intent.category.BROWSABLE"/>
-                <data android:scheme="medicare" android:host="oauth2redirect"
-                    />
-            </intent-filter>
-        </activity>
 
     </application>
 
