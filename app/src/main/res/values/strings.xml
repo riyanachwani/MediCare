@@ -1,3 +1,9 @@
 <resources>
     <string name="app_name">PatientApp</string>
+
+    <!-- Login -->
+    <string name="login">Login</string>
+    <string name="login_in_progress">Signing in…</string>
+    <string name="login_success">Welcome back!</string>
+    <string name="login_no_token">Sign-in didn\'t return a session. Please try again.</string>
 </resources>

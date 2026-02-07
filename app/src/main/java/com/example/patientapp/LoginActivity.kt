@@ -7,11 +7,13 @@ import android.widget.EditText
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
-import okhttp3.*
+import com.example.patientapp.data.SessionManager
+import com.example.patientapp.network.ApiClient
+import com.example.patientapp.network.ApiResponseParser
+import com.example.patientapp.network.ApiResult
+import com.example.patientapp.validation.InputValidator
+import okhttp3.Call
 import org.json.JSONObject
-import java.io.IOException
-import okhttp3.MediaType.Companion.toMediaTypeOrNull
-import okhttp3.RequestBody.Companion.toRequestBody
 
 class LoginActivity : AppCompatActivity() {
 
@@ -19,87 +21,84 @@ class LoginActivity : AppCompatActivity() {
     private lateinit var passwordEditText: EditText
     private lateinit var loginButton: Button
     private lateinit var signupRedirect: TextView
+    private lateinit var session: SessionManager
+
+    private var loginCall: Call? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_login)
 
-        // Initialize UI elements
+        session = SessionManager(this)
         emailEditText = findViewById(R.id.emailEditText)
         passwordEditText = findViewById(R.id.passwordEditText)
         loginButton = findViewById(R.id.loginButton)
         signupRedirect = findViewById(R.id.signupRedirect)
 
-        // Login button click event
-        loginButton.setOnClickListener {
-            val email = emailEditText.text.toString().trim()
-            val password = passwordEditText.text.toString().trim()
-
-            if (email.isEmpty() || password.isEmpty()) {
-                Toast.makeText(this, "Please enter all fields", Toast.LENGTH_SHORT).show()
-            } else {
-                loginUser(email, password)
-            }
-        }
-
-        // Navigate to SignupActivity when "Sign Up" text is clicked
+        loginButton.setOnClickListener { attemptLogin() }
         signupRedirect.setOnClickListener {
             startActivity(Intent(this, SignupActivity::class.java))
         }
     }
 
-    private fun loginUser(email: String, password: String) {
-        val json = JSONObject().apply {
-            put("username", email)
-            put("password", password)
+    private fun attemptLogin() {
+        val email = emailEditText.text.toString().trim()
+        // Passwords are sent exactly as typed; spaces can be part of a password.
+        val password = passwordEditText.text.toString()
+
+        val emailError = InputValidator.email(email).errorOrNull
+        val passwordError = InputValidator.loginPassword(password).errorOrNull
+        emailEditText.error = emailError
+        passwordEditText.error = passwordError
+        when {
+            emailError != null -> emailEditText.requestFocus()
+            passwordError != null -> passwordEditText.requestFocus()
+            else -> loginUser(email.lowercase(), password)
         }
-
-        val body = json.toString().toRequestBody("application/json".toMediaTypeOrNull())
-
-        val request = Request.Builder()
-            .url("https://bdev.hikigaidemo.com/login")
-            .post(body)
-            .header("Content-Type", "application/json")
-            .build()
-
-        val client = OkHttpClient()
-        client.newCall(request).enqueue(object : Callback {
-            override fun onFailure(call: Call, e: IOException) {
-                runOnUiThread {
-                    Toast.makeText(this@LoginActivity, "Network error: ${e.message}", Toast.LENGTH_LONG).show()
-                }
-            }
-
-            override fun onResponse(call: Call, response: Response) {
-                runOnUiThread {
-                    val responseData = response.body?.string()
-                    if (response.isSuccessful) {
-                        val jsonResponse = JSONObject(responseData ?: "{}")
-                        val token = jsonResponse.optString("access_token")
-
-                        if (token.isNotEmpty()) {
-                            saveLoginState(email, token)
-                            Toast.makeText(this@LoginActivity, "Login successful!", Toast.LENGTH_SHORT).show()
-                            startActivity(Intent(this@LoginActivity, DashboardActivity::class.java))
-                            finish()
-                        } else {
-                            Toast.makeText(this@LoginActivity, "Invalid credentials!", Toast.LENGTH_LONG).show()
-                        }
-                    } else {
-                        Toast.makeText(this@LoginActivity, "Error: ${responseData}", Toast.LENGTH_LONG).show()
-                    }
-                }
-            }
-        })
     }
 
-    private fun saveLoginState(email: String, token: String) {
-        val sharedPref = getSharedPreferences("UserSession", MODE_PRIVATE)
-        sharedPref.edit().apply {
-            putBoolean("isLoggedIn", true)
-            putString("userEmail", email)
-            putString("access_token", token) // Save the token
-            apply()
+    private fun loginUser(email: String, password: String) {
+        val body = JSONObject().apply {
+            put("username", email)
+            put("password", password)
+        }.toString()
+
+        setLoading(true)
+        loginCall = ApiClient.postJson(Constants.LOGIN_PATH, body) { result ->
+            setLoading(false)
+            when (result) {
+                is ApiResult.Success -> {
+                    val token = ApiResponseParser.accessToken(result.body)
+                    if (token != null) {
+                        session.saveLogin(email, token)
+                        showToast(getString(R.string.login_success))
+                        val intent = Intent(this, DashboardActivity::class.java)
+                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
+                        startActivity(intent)
+                        finish()
+                    } else {
+                        showToast(getString(R.string.login_no_token))
+                    }
+                }
+                is ApiResult.HttpError -> showToast(result.message)
+                is ApiResult.NetworkError -> showToast(result.message)
+            }
         }
+    }
+
+    private fun setLoading(loading: Boolean) {
+        loginButton.isEnabled = !loading
+        emailEditText.isEnabled = !loading
+        passwordEditText.isEnabled = !loading
+        loginButton.text = getString(if (loading) R.string.login_in_progress else R.string.login)
+    }
+
+    private fun showToast(message: String) {
+        Toast.makeText(this, message, Toast.LENGTH_LONG).show()
+    }
+
+    override fun onDestroy() {
+        loginCall?.cancel()
+        super.onDestroy()
     }
 }
