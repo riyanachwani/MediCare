@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">PatientApp</string>
+    <string name="app_name">MediCare</string>
 
     <!-- Login -->
     <string name="login">Login</string>
