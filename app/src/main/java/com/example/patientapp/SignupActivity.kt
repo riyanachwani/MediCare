@@ -6,11 +6,11 @@ import android.widget.Button
 import android.widget.EditText
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
-import okhttp3.*
+import com.example.patientapp.data.SignupForm
+import com.example.patientapp.network.ApiClient
+import com.example.patientapp.network.ApiResult
+import okhttp3.Call
 import org.json.JSONObject
-import java.io.IOException
-import okhttp3.MediaType.Companion.toMediaTypeOrNull
-import okhttp3.RequestBody.Companion.toRequestBody
 
 class SignupActivity : AppCompatActivity() {
 
@@ -26,6 +26,8 @@ class SignupActivity : AppCompatActivity() {
     private lateinit var city: EditText
     private lateinit var sex: EditText
     private lateinit var startTime: EditText
+
+    private var signupCall: Call? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -44,62 +46,79 @@ class SignupActivity : AppCompatActivity() {
         startTime = findViewById(R.id.etStartTime)
         btnSignup = findViewById(R.id.btnSignup)
 
-        btnSignup.setOnClickListener {
-            registerUser()
+        btnSignup.setOnClickListener { attemptSignup() }
+    }
+
+    private fun readForm() = SignupForm(
+        firstName = firstName.text.toString(),
+        lastName = lastName.text.toString(),
+        email = email.text.toString(),
+        password = password.text.toString(),
+        mobile = mobile.text.toString(),
+        dob = dob.text.toString(),
+        address1 = address1.text.toString(),
+        address2 = address2.text.toString(),
+        city = city.text.toString(),
+        sex = sex.text.toString(),
+        startTime = startTime.text.toString(),
+    )
+
+    private fun fieldFor(field: SignupForm.Field): EditText = when (field) {
+        SignupForm.Field.FIRST_NAME -> firstName
+        SignupForm.Field.LAST_NAME -> lastName
+        SignupForm.Field.EMAIL -> email
+        SignupForm.Field.PASSWORD -> password
+        SignupForm.Field.MOBILE -> mobile
+        SignupForm.Field.DOB -> dob
+        SignupForm.Field.ADDRESS1 -> address1
+        SignupForm.Field.CITY -> city
+        SignupForm.Field.SEX -> sex
+        SignupForm.Field.START_TIME -> startTime
+    }
+
+    private fun attemptSignup() {
+        val form = readForm()
+        val errors = form.validate()
+
+        SignupForm.Field.values().forEach { field -> fieldFor(field).error = errors[field] }
+        val firstInvalid = errors.keys.firstOrNull()
+        if (firstInvalid != null) {
+            fieldFor(firstInvalid).requestFocus()
+            showToast(getString(R.string.signup_fix_fields))
+            return
+        }
+        registerUser(form)
+    }
+
+    private fun registerUser(form: SignupForm) {
+        val body = JSONObject(form.toPayload()).toString()
+
+        setLoading(true)
+        signupCall = ApiClient.postJson(Constants.SIGNUP_PATH, body) { result ->
+            setLoading(false)
+            when (result) {
+                is ApiResult.Success -> {
+                    showToast(getString(R.string.signup_success))
+                    startActivity(Intent(this, LoginActivity::class.java))
+                    finish()
+                }
+                is ApiResult.HttpError -> showToast(result.message)
+                is ApiResult.NetworkError -> showToast(result.message)
+            }
         }
     }
 
-    private fun registerUser() {
-        val json = JSONObject().apply {
-            put("firstName", firstName.text.toString())
-            put("lastName", lastName.text.toString())
-            put("email", email.text.toString())
-            put("password", password.text.toString())
-            put("mobilePhone", mobile.text.toString())
-            put("dob", dob.text.toString())
-            put("address1", address1.text.toString())
-            put("address2", address2.text.toString())
-            put("city", city.text.toString())
-            put("sex", sex.text.toString())
-            put("startTime", startTime.text.toString())
-            put("practiceId", "samplePractice")
-            put("reasonId", "sampleReason")
-            put("providerId", "sampleProvider")
-            put("startDate", "2025-03-25T10:00:00")
-            put("departmentId", "dept123")
-            put("patientId", "pat123")
-            put("appointmentId", "app123")
-            put("appointmentTypeId", "type123")
-            put("assignedSexAtBirth", "Female")
-        }
+    private fun setLoading(loading: Boolean) {
+        btnSignup.isEnabled = !loading
+        btnSignup.text = getString(if (loading) R.string.signup_in_progress else R.string.signup)
+    }
 
-        val body = json.toString().toRequestBody("application/json".toMediaTypeOrNull())
+    private fun showToast(message: String) {
+        Toast.makeText(this, message, Toast.LENGTH_LONG).show()
+    }
 
-        val request = Request.Builder()
-            .url("https://bdev.hikigaidemo.com/createAthenaPatient")
-            .post(body)
-            .header("Content-Type", "application/json")
-            .build()
-
-        val client = OkHttpClient()
-        client.newCall(request).enqueue(object : Callback {
-            override fun onFailure(call: Call, e: IOException) {
-                runOnUiThread {
-                    Toast.makeText(this@SignupActivity, "Signup failed: ${e.message}", Toast.LENGTH_LONG).show()
-                }
-            }
-
-            override fun onResponse(call: Call, response: Response) {
-                runOnUiThread {
-                    if (response.isSuccessful) {
-                        Toast.makeText(this@SignupActivity, "Signup successful!", Toast.LENGTH_SHORT).show()
-                        startActivity(Intent(this@SignupActivity, LoginActivity::class.java))
-                        finish()
-                    } else {
-                        Toast.makeText(this@SignupActivity, "Signup failed: ${response.message}", Toast.LENGTH_LONG).show()
-                    }
-                }
-            }
-        })
+    override fun onDestroy() {
+        signupCall?.cancel()
+        super.onDestroy()
     }
 }
