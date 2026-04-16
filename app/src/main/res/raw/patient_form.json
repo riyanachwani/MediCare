@@ -5,23 +5,80 @@
   "status": "active",
   "item": [
     {
-      "linkId": "name",
-      "text": "Full Name",
-      "type": "string"
+      "linkId": "about-you",
+      "text": "About you",
+      "type": "group",
+      "item": [
+        {
+          "linkId": "name",
+          "text": "Full Name",
+          "type": "string",
+          "required": true,
+          "maxLength": 80
+        },
+        {
+          "linkId": "age",
+          "text": "Age",
+          "type": "integer",
+          "required": true,
+          "extension": [
+            { "url": "http://hl7.org/fhir/StructureDefinition/minValue", "valueInteger": 0 },
+            { "url": "http://hl7.org/fhir/StructureDefinition/maxValue", "valueInteger": 130 }
+          ]
+        },
+        {
+          "linkId": "gender",
+          "text": "Gender",
+          "type": "choice",
+          "required": true,
+          "answerOption": [
+            { "valueString": "Male" },
+            { "valueString": "Female" },
+            { "valueString": "Other" }
+          ]
+        }
+      ]
     },
     {
-      "linkId": "age",
-      "text": "Age",
-      "type": "integer"
-    },
-    {
-      "linkId": "gender",
-      "text": "Gender",
-      "type": "choice",
-      "answerOption": [
-        { "valueString": "Male" },
-        { "valueString": "Female" },
-        { "valueString": "Other" }
+      "linkId": "health-details",
+      "text": "Health details",
+      "type": "group",
+      "item": [
+        {
+          "linkId": "blood-group",
+          "text": "Blood group",
+          "type": "choice",
+          "answerOption": [
+            { "valueString": "A+" },
+            { "valueString": "A-" },
+            { "valueString": "B+" },
+            { "valueString": "B-" },
+            { "valueString": "AB+" },
+            { "valueString": "AB-" },
+            { "valueString": "O+" },
+            { "valueString": "O-" },
+            { "valueString": "Don't know" }
+          ]
+        },
+        {
+          "linkId": "reason-for-visit",
+          "text": "Reason for visit",
+          "type": "text",
+          "required": true,
+          "maxLength": 500
+        },
+        {
+          "linkId": "allergies",
+          "text": "Known allergies",
+          "type": "text",
+          "maxLength": 300
+        },
+        {
+          "linkId": "medications",
+          "text": "Current medications",
+          "type": "text",
+          "maxLength": 300
+        }
       ]
     }
   ]
