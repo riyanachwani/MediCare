@@ -12,4 +12,21 @@
     <string name="signup_in_progress">Creating account…</string>
     <string name="signup_success">Account created. Please log in.</string>
     <string name="signup_fix_fields">Please fix the highlighted fields.</string>
+
+    <!-- Dashboard -->
+    <string name="form_not_loaded">The form hasn't loaded yet. Please try again.</string>
+    <string name="form_missing_answers">Please answer: %1$s</string>
+    <string name="form_saved">Form submitted and saved.</string>
+    <string name="form_save_failed">Couldn't save your answers. Please try again.</string>
+    <string name="form_read_failed">Couldn't read the form. Please check your answers.</string>
+    <string name="no_saved_submission">There's no saved submission yet.</string>
+    <string name="saved_submission_unreadable">The saved submission couldn't be read, so it was removed.</string>
+    <string name="saved_submission_title">Your latest submission</string>
+    <string name="not_answered">Not answered</string>
+    <string name="test_message">Hello from MediCare!</string>
+    <string name="not_connected">Not connected right now. Please try again in a moment.</string>
+    <string name="logged_out">You've been logged out.</string>
+    <string name="offline_realtime">You\'re offline, so live messages are paused. Reopen the app once you\'re back online.</string>
+    <string name="message_received">New message: %1$s</string>
+    <string name="notification_title">New message from MediCare</string>
 </resources>

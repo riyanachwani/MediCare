@@ -1,25 +1,36 @@
 package com.example.patientapp
 
+import android.Manifest
 import android.content.Context
 import android.content.Intent
-import android.content.SharedPreferences
+import android.content.pm.PackageManager
 import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
+import android.os.Build
 import android.os.Bundle
+import android.util.Log
 import android.view.View
 import android.widget.Button
 import android.widget.TextView
 import android.widget.Toast
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
-import androidx.fragment.app.FragmentTransaction
+import androidx.core.content.ContextCompat
 import androidx.lifecycle.lifecycleScope
+import ca.uhn.fhir.context.FhirContext
+import com.example.patientapp.data.QuestionnaireSummary
+import com.example.patientapp.data.SessionManager
+import com.example.patientapp.data.SubmissionStore
+import com.example.patientapp.network.ApiClient
+import com.example.patientapp.network.SocketMessage
+import com.example.patientapp.network.SocketMessageParser
 import com.google.android.fhir.datacapture.QuestionnaireFragment
-import com.google.gson.Gson
+import com.google.android.material.floatingactionbutton.FloatingActionButton
 import kotlinx.coroutines.launch
-import okhttp3.*
-import okhttp3.MediaType.Companion.toMediaTypeOrNull
-import okhttp3.RequestBody.Companion.toRequestBody
+import org.hl7.fhir.r4.model.Questionnaire
 import org.hl7.fhir.r4.model.QuestionnaireResponse
-import java.io.IOException
+import java.text.DateFormat
+import java.util.Date
 
 class DashboardActivity : AppCompatActivity(), WebSocketMessageListener {
 
@@ -28,13 +39,36 @@ class DashboardActivity : AppCompatActivity(), WebSocketMessageListener {
     private lateinit var fetchDataButton: Button
     private lateinit var fhirDataText: TextView
     private lateinit var btnLogout: Button
-    private lateinit var fabChat: com.google.android.material.floatingactionbutton.FloatingActionButton
-    private lateinit var webSocketService: WebSocketServices
+    private lateinit var fabChat: FloatingActionButton
+
+    private lateinit var session: SessionManager
+    private lateinit var submissionStore: SubmissionStore
     private lateinit var notificationHelper: NotificationHelper
-    private lateinit var sharedPref: SharedPreferences
+    private var webSocketService: WebSocketServices? = null
+    private var isVisibleToUser = false
+
+    private val fhirParser by lazy { FhirContext.forR4Cached().newJsonParser() }
+    private val questionnaire: Questionnaire by lazy {
+        fhirParser.parseResource(Questionnaire::class.java, questionnaireJson)
+    }
+    private val questionnaireJson: String by lazy {
+        resources.openRawResource(R.raw.patient_form).bufferedReader().use { it.readText() }
+    }
+
+    private val notificationPermission =
+        registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+            if (!granted) Log.i(TAG, "Notification permission denied; messages will only show in the app")
+        }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
+        session = SessionManager(this)
+        if (!session.isLoggedIn) {
+            navigateToStart()
+            return
+        }
+
         setContentView(R.layout.activity_dashboard)
 
         submitButton = findViewById(R.id.submit_button)
@@ -42,35 +76,28 @@ class DashboardActivity : AppCompatActivity(), WebSocketMessageListener {
         fhirDataText = findViewById(R.id.fhir_data_text)
         btnLogout = findViewById(R.id.btnLogout)
         fabChat = findViewById(R.id.fabChat)
-        btnSendMessage=findViewById(R.id.btnSendMessage)
+        btnSendMessage = findViewById(R.id.btnSendMessage)
 
-        fetchDataButton.visibility = View.GONE
+        submissionStore = SubmissionStore(filesDir)
+        notificationHelper = NotificationHelper(this)
+
+        fetchDataButton.visibility = if (submissionStore.load() != null) View.VISIBLE else View.GONE
         fhirDataText.visibility = View.GONE
 
-        sharedPref = getSharedPreferences("UserSession", MODE_PRIVATE)
-        notificationHelper = NotificationHelper(this)
-        setupWebSocket()
-
-        loadQuestionnaireFragment()
+        // Only add the form the first time; on rotation the fragment manager restores it with its answers.
+        if (savedInstanceState == null) loadQuestionnaireFragment()
 
         submitButton.setOnClickListener { submitForm() }
-        fetchDataButton.setOnClickListener { fetchDataFromFhir() }
+        fetchDataButton.setOnClickListener { showSavedSubmission() }
         btnLogout.setOnClickListener { logoutUser() }
-        fabChat.setOnClickListener {
-            startActivity(Intent(this, ChatActivity::class.java))
-        }
+        fabChat.setOnClickListener { startActivity(Intent(this, ChatActivity::class.java)) }
+        btnSendMessage.setOnClickListener { sendTestMessage() }
 
-        btnSendMessage.setOnClickListener {
-            val message = """{"type":"text","message":"Hello from PatientApp!"}"""
-
-            println("📤 Sending Message: $message") // Log sent message
-            webSocketService.sendMessage(message)
-        }
+        askForNotificationPermission()
+        setupWebSocket()
     }
 
     private fun loadQuestionnaireFragment() {
-        val questionnaireJson = loadQuestionnaireJson(R.raw.patient_form)
-
         val questionnaireFragment = QuestionnaireFragment.builder()
             .setQuestionnaire(questionnaireJson)
             .build()
@@ -80,162 +107,178 @@ class DashboardActivity : AppCompatActivity(), WebSocketMessageListener {
             .commit()
     }
 
-    private fun loadQuestionnaireJson(resourceId: Int): String {
-        return resources.openRawResource(resourceId).bufferedReader().use { it.readText() }
-    }
-
     private fun submitForm() {
         val questionnaireFragment =
             supportFragmentManager.findFragmentById(R.id.container) as? QuestionnaireFragment
-                ?: return showToast("Error: Form not found!")
-
-        try {
-            val questionnaireResponse: QuestionnaireResponse =
-                questionnaireFragment.getQuestionnaireResponse()
-                    ?: return showToast("Please fill out the form before submitting!")
-
-            val questionnaireResponseJson = Gson().toJson(questionnaireResponse)
-            showToast("Form submitted successfully!")
-            fetchDataButton.visibility = View.VISIBLE
-        } catch (e: Exception) {
-            e.printStackTrace()
-            showToast("Error retrieving form data!")
-        }
-    }
-
-    private fun fetchDataFromFhir() {
-        val retrievedData = "Sample FHIR Data Response" // Simulated Data
-        fhirDataText.text = "Stored FHIR Data:\n$retrievedData"
-        fhirDataText.visibility = View.VISIBLE
-    }
-
-    private fun logoutUser() {
-        val sharedPref = getSharedPreferences("UserSession", MODE_PRIVATE)
-        val token = sharedPref.getString("access_token", null) // Retrieve stored token
-
-        if (token.isNullOrEmpty()) {
-            showToast("Error: No authentication token found. Please log in again.")
+        if (questionnaireFragment == null) {
+            showToast(getString(R.string.form_not_loaded))
             return
         }
 
-        val client = OkHttpClient()
-        val requestBody = "\"logout\"".toRequestBody("application/json".toMediaTypeOrNull())
-
-        val request = Request.Builder()
-            .url("https://bdev.hikigaidemo.com/logoutUser")
-            .post(requestBody)
-            .header("Authorization", "Bearer $token") // Pass token in header
-            .header("Content-Type", "application/json")
-            .build()
-
-        client.newCall(request).enqueue(object : Callback {
-            override fun onFailure(call: Call, e: IOException) {
-                runOnUiThread {
-                    showToast("Logout failed: ${e.message}")
+        lifecycleScope.launch {
+            try {
+                val response: QuestionnaireResponse = questionnaireFragment.getQuestionnaireResponse()
+                val missing = QuestionnaireSummary.missingRequired(questionnaire, response)
+                if (missing.isNotEmpty()) {
+                    showToast(getString(R.string.form_missing_answers, missing.joinToString(", ")))
+                    return@launch
                 }
-            }
 
-            override fun onResponse(call: Call, response: Response) {
-                runOnUiThread {
-                    if (response.isSuccessful) {
-                        showToast("Logged out successfully!")
-                        sharedPref.edit().clear().apply() // Clear session data
-                        navigateToLogin()
-                    } else {
-                        showToast("Logout failed: ${response.message}")
-                    }
+                val json = fhirParser.encodeResourceToString(response)
+                if (submissionStore.save(json)) {
+                    showToast(getString(R.string.form_saved))
+                    fetchDataButton.visibility = View.VISIBLE
+                    showSubmission(response)
+                } else {
+                    showToast(getString(R.string.form_save_failed))
                 }
+            } catch (e: Exception) {
+                Log.e(TAG, "Could not read the questionnaire response", e)
+                showToast(getString(R.string.form_read_failed))
             }
-        })
+        }
     }
 
-    private fun navigateToLogin() {
-        val intent = Intent(this, LoginActivity::class.java)
-        intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+    private fun showSavedSubmission() {
+        val json = submissionStore.load()
+        if (json == null) {
+            showToast(getString(R.string.no_saved_submission))
+            fetchDataButton.visibility = View.GONE
+            return
+        }
+        try {
+            showSubmission(fhirParser.parseResource(QuestionnaireResponse::class.java, json))
+        } catch (e: Exception) {
+            Log.e(TAG, "Saved submission is unreadable", e)
+            submissionStore.clear()
+            fetchDataButton.visibility = View.GONE
+            showToast(getString(R.string.saved_submission_unreadable))
+        }
+    }
+
+    private fun showSubmission(response: QuestionnaireResponse) {
+        val lines = QuestionnaireSummary.summarize(questionnaire, response)
+            .joinToString("\n") { line ->
+                "${line.label}: ${line.value ?: getString(R.string.not_answered)}"
+            }
+        val savedAt = submissionStore.lastSavedAt()?.let {
+            DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(Date(it))
+        }
+        fhirDataText.text = buildString {
+            append(getString(R.string.saved_submission_title))
+            if (savedAt != null) append(" · ").append(savedAt)
+            append("\n\n").append(lines)
+        }
+        fhirDataText.visibility = View.VISIBLE
+    }
+
+    private fun sendTestMessage() {
+        val frame = SocketMessageParser.textFrame(getString(R.string.test_message))
+        val sent = webSocketService?.sendMessage(frame) == true
+        if (!sent) showToast(getString(R.string.not_connected))
+    }
+
+    /**
+     * Logging out always ends the session on this device, even when there is
+     * no token or the server can't be reached, so the user is never stuck
+     * signed in. The server is told when possible.
+     */
+    private fun logoutUser() {
+        val token = session.accessToken
+        if (token != null) {
+            ApiClient.postJson(Constants.LOGOUT_PATH, "\"logout\"", token) { result ->
+                Log.i(TAG, "Server logout result: $result")
+            }
+        }
+        session.clear()
+        submissionStore.clear()
+        showToast(getString(R.string.logged_out))
+        navigateToStart()
+    }
+
+    private fun navigateToStart() {
+        val intent = Intent(this, MainActivity::class.java)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
         startActivity(intent)
         finish()
     }
 
+    private fun askForNotificationPermission() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) !=
+            PackageManager.PERMISSION_GRANTED
+        ) {
+            notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+        }
+    }
 
     private fun setupWebSocket() {
         if (!isInternetAvailable()) {
-            showToast("No internet connection. Cannot connect to WebSocket.")
+            showToast(getString(R.string.offline_realtime))
             return
         }
-
-        try {
-            webSocketService = WebSocketServices(this)
-            lifecycleScope.launch {
-                webSocketService.connect(Constants.WEBSOCKET_URL)
-            }
-        } catch (e: Exception) {
-            e.printStackTrace()
-            showToast("Failed to connect to WebSocket: ${e.message}")
-        }
+        webSocketService = WebSocketServices(this).also { it.connect(Constants.WEBSOCKET_URL) }
     }
 
     private fun isInternetAvailable(): Boolean {
-        val connectivityManager = getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
-        val networkInfo = connectivityManager.activeNetworkInfo
-        return networkInfo != null && networkInfo.isConnected
+        val connectivityManager =
+            getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager ?: return false
+        val capabilities =
+            connectivityManager.getNetworkCapabilities(connectivityManager.activeNetwork) ?: return false
+        return capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
     }
 
-    // WebSocketMessageListener implementations
+    // WebSocketMessageListener: WebSocketServices delivers these on the main thread.
     override fun onConnected() {
-        runOnUiThread { showToast("WebSocket Connected") }
+        Log.i(TAG, "Real-time connection open")
     }
 
     override fun onDisconnected() {
-        runOnUiThread { showToast("WebSocket Disconnected") }
+        Log.i(TAG, "Real-time connection closed")
     }
 
     override fun onError(error: String) {
-        runOnUiThread { showToast("WebSocket Error: $error") }
+        Log.w(TAG, "Real-time connection error: $error")
     }
 
     override fun onMessageReceived(message: String) {
-        runOnUiThread {
-            try {
-                println("📩 Raw WebSocket Message: '$message'") // Log every message
-
-                if (message.trim().isEmpty()) {
-                    println("⚠ Received empty message, ignoring...")
-                    return@runOnUiThread
-                }
-
-                // If the message does not start with '{' (not JSON), display it as plain text
-                if (!message.trim().startsWith("{")) {
-                    showToast("📥 Received: $message (Plain Text)")
-                    fhirDataText.visibility = View.VISIBLE
-                    fhirDataText.text = "📩 Message: $message"
-                    return@runOnUiThread
-                }
-
-                // Parse JSON message
-                val jsonMessage = org.json.JSONObject(message)
-                val receivedText = jsonMessage.optString("message", "")
-
-                if (receivedText.isNotEmpty()) {
-                    showToast("📥 Received: $receivedText (JSON)")
-                    fhirDataText.visibility = View.VISIBLE
-                    fhirDataText.text = "📩 Message: $receivedText"
-                } else {
-                    showToast("⚠ No valid message content found in JSON!")
-                }
-
-            } catch (e: Exception) {
-                showToast("⚠ Error processing message: ${e.message}")
-                println("❌ JSON Parsing Error: ${e.message}")
+        val text = when (val parsed = SocketMessageParser.parse(message)) {
+            is SocketMessage.Text -> parsed.text
+            is SocketMessage.Unreadable -> {
+                Log.w(TAG, "Ignoring unreadable message: ${parsed.raw}")
+                return
             }
+            SocketMessage.Empty -> return
+        }
+
+        if (isVisibleToUser) {
+            showToast(getString(R.string.message_received, text))
+        } else {
+            notificationHelper.showNotification(getString(R.string.notification_title), text)
         }
     }
 
+    override fun onResume() {
+        super.onResume()
+        isVisibleToUser = true
+    }
+
+    override fun onPause() {
+        isVisibleToUser = false
+        super.onPause()
+    }
+
     override fun onDestroy() {
+        webSocketService?.disconnect()
+        webSocketService = null
         super.onDestroy()
-        webSocketService.disconnect()
     }
 
     private fun showToast(message: String) {
         Toast.makeText(this, message, Toast.LENGTH_SHORT).show()
+    }
+
+    companion object {
+        private const val TAG = "DashboardActivity"
     }
 }
