@@ -1,21 +1,17 @@
 package com.example.patientapp
 
 import android.content.Intent
-import android.content.SharedPreferences
 import android.os.Bundle
 import android.widget.Button
 import androidx.appcompat.app.AppCompatActivity
+import com.example.patientapp.data.SessionManager
 
 class MainActivity : AppCompatActivity() {
-
-    private lateinit var sharedPref: SharedPreferences
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        val sharedPref = getSharedPreferences("UserSession", MODE_PRIVATE)
-
-        if (sharedPref.getBoolean("isLoggedIn", false)) {
+        if (SessionManager(this).isLoggedIn) {
             startActivity(Intent(this, DashboardActivity::class.java))
             finish()
             return
@@ -23,14 +19,10 @@ class MainActivity : AppCompatActivity() {
 
         setContentView(R.layout.activity_main)
 
-        val btnGoToSignup = findViewById<Button>(R.id.btnGoToSignup)
-        val btnGoToLogin = findViewById<Button>(R.id.btnGoToLogin)
-
-        btnGoToSignup.setOnClickListener {
+        findViewById<Button>(R.id.btnGoToSignup).setOnClickListener {
             startActivity(Intent(this, SignupActivity::class.java))
         }
-
-        btnGoToLogin.setOnClickListener {
+        findViewById<Button>(R.id.btnGoToLogin).setOnClickListener {
             startActivity(Intent(this, LoginActivity::class.java))
         }
     }
