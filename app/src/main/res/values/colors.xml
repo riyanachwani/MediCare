@@ -1,5 +1,29 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!--
+        MediCare palette, "Sapphire & Coral": a calm clinical sapphire for
+        structure and trust, with a warm coral accent for the main actions.
+    -->
+    <color name="mc_sapphire">#1E3A8A</color>
+    <color name="mc_sapphire_deep">#142A66</color>
+    <color name="mc_sapphire_bright">#3557C4</color>
+    <color name="mc_sky">#E6ECFA</color>
+    <color name="mc_on_sky">#0F2258</color>
+    <color name="mc_coral">#EF5A47</color>
+    <color name="mc_coral_container">#FFE2DC</color>
+    <color name="mc_on_coral_container">#5C140A</color>
+    <color name="mc_ink">#0F1A3A</color>
+    <color name="mc_slate">#5A6582</color>
+    <color name="mc_mist">#F4F6FB</color>
+    <color name="mc_surface">#FFFFFF</color>
+    <color name="mc_line">#D7DEEC</color>
+    <color name="mc_error">#C2283A</color>
+    <color name="mc_success">#1F7A55</color>
+    <color name="mc_hero_start">#1E3A8A</color>
+    <color name="mc_hero_end">#3557C4</color>
+    <color name="mc_bubble_in">#FFFFFF</color>
+    <color name="mc_on_bubble_in">#0F1A3A</color>
+
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
     <color name="purple">#7161ef</color>

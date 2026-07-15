@@ -1,7 +1,9 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <!-- Base application theme. -->
-    <style name="Base.Theme.PatientApp" parent="Theme.Material3.DayNight.NoActionBar">
-        <!-- Customize your dark theme here. -->
-        <!-- <item name="colorPrimary">@color/my_dark_primary</item> -->
+    <!--
+        Dark mode reuses the light theme; the night color resources swap the
+        palette. Only the status bar icons need to flip to light.
+    -->
+    <style name="Theme.PatientApp" parent="Base.Theme.PatientApp">
+        <item name="android:windowLightStatusBar">false</item>
     </style>
 </resources>

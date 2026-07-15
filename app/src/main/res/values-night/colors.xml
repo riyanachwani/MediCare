@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Sapphire & Coral, dark variant: lighter sapphire on a deep navy night background. -->
+    <color name="mc_sapphire">#A8BCFF</color>
+    <color name="mc_sapphire_deep">#0B1430</color>
+    <color name="mc_sapphire_bright">#C9D6FF</color>
+    <color name="mc_sky">#22336B</color>
+    <color name="mc_on_sky">#DCE4FF</color>
+    <color name="mc_coral">#FF8A78</color>
+    <color name="mc_coral_container">#6E2216</color>
+    <color name="mc_on_coral_container">#FFDAD3</color>
+    <color name="mc_ink">#E7EBF7</color>
+    <color name="mc_slate">#A7B0CA</color>
+    <color name="mc_mist">#0D1326</color>
+    <color name="mc_surface">#161F3A</color>
+    <color name="mc_line">#2E3A5E</color>
+    <color name="mc_error">#FF8C95</color>
+    <color name="mc_success">#7FD8AE</color>
+    <color name="mc_hero_start">#16245A</color>
+    <color name="mc_hero_end">#26408F</color>
+    <color name="mc_bubble_in">#1D2747</color>
+    <color name="mc_on_bubble_in">#E7EBF7</color>
+</resources>

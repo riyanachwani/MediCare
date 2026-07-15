@@ -1,9 +1,119 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <!-- Base application theme. -->
+
     <style name="Base.Theme.PatientApp" parent="Theme.Material3.DayNight.NoActionBar">
-        <!-- Customize your light theme here. -->
-        <!-- <item name="colorPrimary">@color/my_light_primary</item> -->
+        <item name="colorPrimary">@color/mc_sapphire</item>
+        <item name="colorOnPrimary">@color/mc_surface</item>
+        <item name="colorPrimaryContainer">@color/mc_sky</item>
+        <item name="colorOnPrimaryContainer">@color/mc_on_sky</item>
+        <item name="colorSecondary">@color/mc_coral</item>
+        <item name="colorOnSecondary">@color/white</item>
+        <item name="colorSecondaryContainer">@color/mc_coral_container</item>
+        <item name="colorOnSecondaryContainer">@color/mc_on_coral_container</item>
+        <item name="colorTertiary">@color/mc_coral</item>
+        <item name="android:colorBackground">@color/mc_mist</item>
+        <item name="colorOnBackground">@color/mc_ink</item>
+        <item name="colorSurface">@color/mc_surface</item>
+        <item name="colorOnSurface">@color/mc_ink</item>
+        <item name="colorSurfaceVariant">@color/mc_sky</item>
+        <item name="colorOnSurfaceVariant">@color/mc_slate</item>
+        <item name="colorOutline">@color/mc_line</item>
+        <item name="colorError">@color/mc_error</item>
+        <item name="android:windowBackground">@color/mc_mist</item>
+        <item name="android:statusBarColor">@color/mc_mist</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="shapeAppearanceSmallComponent">@style/ShapeAppearance.MediCare.Small</item>
+        <item name="shapeAppearanceMediumComponent">@style/ShapeAppearance.MediCare.Medium</item>
+        <item name="materialButtonStyle">@style/Widget.MediCare.Button</item>
+        <item name="textInputStyle">@style/Widget.MediCare.TextInput</item>
+        <item name="materialCardViewStyle">@style/Widget.MediCare.Card</item>
     </style>
 
     <style name="Theme.PatientApp" parent="Base.Theme.PatientApp" />
+
+    <!-- Shapes: soft 14dp fields and buttons, 22dp cards. -->
+    <style name="ShapeAppearance.MediCare.Small" parent="ShapeAppearance.Material3.SmallComponent">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">14dp</item>
+    </style>
+
+    <style name="ShapeAppearance.MediCare.Medium" parent="ShapeAppearance.Material3.MediumComponent">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">22dp</item>
+    </style>
+
+    <!-- Components -->
+    <style name="Widget.MediCare.Button" parent="Widget.Material3.Button">
+        <item name="android:minHeight">56dp</item>
+        <item name="android:textSize">16sp</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:letterSpacing">0.01</item>
+        <item name="shapeAppearance">@style/ShapeAppearance.MediCare.Small</item>
+    </style>
+
+    <!-- Coral call-to-action button for the one main action on a screen. -->
+    <style name="Widget.MediCare.Button.Accent">
+        <item name="backgroundTint">@color/mc_coral</item>
+        <item name="android:textColor">@color/white</item>
+    </style>
+
+    <style name="Widget.MediCare.Button.Outlined" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="android:minHeight">56dp</item>
+        <item name="android:textSize">16sp</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="strokeColor">@color/mc_sapphire</item>
+        <item name="strokeWidth">1.5dp</item>
+        <item name="shapeAppearance">@style/ShapeAppearance.MediCare.Small</item>
+    </style>
+
+    <style name="Widget.MediCare.TextInput" parent="Widget.Material3.TextInputLayout.OutlinedBox">
+        <item name="boxStrokeColor">@color/mc_sapphire</item>
+        <item name="boxCornerRadiusTopStart">14dp</item>
+        <item name="boxCornerRadiusTopEnd">14dp</item>
+        <item name="boxCornerRadiusBottomStart">14dp</item>
+        <item name="boxCornerRadiusBottomEnd">14dp</item>
+        <item name="boxBackgroundColor">@color/mc_surface</item>
+        <item name="hintTextColor">@color/mc_sapphire</item>
+        <item name="startIconTint">@color/mc_slate</item>
+    </style>
+
+    <style name="Widget.MediCare.TextInput.Dropdown" parent="Widget.Material3.TextInputLayout.OutlinedBox.ExposedDropdownMenu">
+        <item name="boxStrokeColor">@color/mc_sapphire</item>
+        <item name="boxCornerRadiusTopStart">14dp</item>
+        <item name="boxCornerRadiusTopEnd">14dp</item>
+        <item name="boxCornerRadiusBottomStart">14dp</item>
+        <item name="boxCornerRadiusBottomEnd">14dp</item>
+        <item name="boxBackgroundColor">@color/mc_surface</item>
+        <item name="hintTextColor">@color/mc_sapphire</item>
+        <item name="startIconTint">@color/mc_slate</item>
+    </style>
+
+    <style name="Widget.MediCare.Card" parent="Widget.Material3.CardView.Elevated">
+        <item name="cardBackgroundColor">@color/mc_surface</item>
+        <item name="cardElevation">2dp</item>
+        <item name="shapeAppearance">@style/ShapeAppearance.MediCare.Medium</item>
+    </style>
+
+    <!-- Text -->
+    <style name="TextAppearance.MediCare.Display" parent="TextAppearance.Material3.HeadlineMedium">
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textColor">@color/mc_ink</item>
+    </style>
+
+    <style name="TextAppearance.MediCare.Title" parent="TextAppearance.Material3.TitleLarge">
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textColor">@color/mc_ink</item>
+    </style>
+
+    <style name="TextAppearance.MediCare.Section" parent="TextAppearance.Material3.LabelLarge">
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textColor">@color/mc_sapphire</item>
+        <item name="android:letterSpacing">0.08</item>
+        <item name="android:textAllCaps">true</item>
+    </style>
+
+    <style name="TextAppearance.MediCare.Body" parent="TextAppearance.Material3.BodyLarge">
+        <item name="android:textColor">@color/mc_slate</item>
+    </style>
 </resources>
