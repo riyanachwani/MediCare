@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- MediCare mark: a white medical cross crossed by a coral heartbeat line, on a sapphire tile. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="96dp"
+    android:height="96dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="@color/mc_sapphire"
+        android:pathData="M28,4h52a24,24 0,0 1,24 24v52a24,24 0,0 1,-24 24H28a24,24 0,0 1,-24 -24V28a24,24 0,0 1,24 -24z" />
+    <path
+        android:fillColor="@android:color/white"
+        android:pathData="M45,22h18a4,4 0,0 1,4 4v15h15a4,4 0,0 1,4 4v18a4,4 0,0 1,-4 4H67v15a4,4 0,0 1,-4 4H45a4,4 0,0 1,-4 -4V67H26a4,4 0,0 1,-4 -4V45a4,4 0,0 1,4 -4h15V26a4,4 0,0 1,4 -4z" />
+    <path
+        android:pathData="M20,56h20l6,-12 9,24 7,-14 4,2h22"
+        android:strokeWidth="5"
+        android:strokeColor="@color/mc_coral"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:fillColor="#00000000" />
+</vector>
