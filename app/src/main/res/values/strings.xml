@@ -29,4 +29,17 @@
     <string name="offline_realtime">You\'re offline, so live messages are paused. Reopen the app once you\'re back online.</string>
     <string name="message_received">New message: %1$s</string>
     <string name="notification_title">New message from MediCare</string>
+
+    <!-- Welcome -->
+    <string name="cd_logo">MediCare logo</string>
+    <string name="welcome_title">Welcome to MediCare</string>
+    <string name="welcome_tagline">Your AI-powered healthcare assistant.</string>
+    <string name="feature_forms_title">Smart patient forms</string>
+    <string name="feature_forms_body">Fill in your details once, saved in the FHIR health standard.</string>
+    <string name="feature_chat_title">Live assistant</string>
+    <string name="feature_chat_body">Chat with MediCare and get messages in real time.</string>
+    <string name="feature_account_title">Your own account</string>
+    <string name="feature_account_body">Sign in to keep your forms and messages in one place.</string>
+    <string name="create_account">Create account</string>
+    <string name="have_account">I already have an account</string>
 </resources>
