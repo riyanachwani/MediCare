@@ -5,6 +5,11 @@
     <string name="login">Login</string>
     <string name="login_in_progress">Signing in…</string>
     <string name="login_success">Welcome back!</string>
+    <string name="login_title">Welcome back</string>
+    <string name="login_subtitle">Sign in to continue to your health dashboard.</string>
+    <string name="hint_email">Email</string>
+    <string name="hint_password">Password</string>
+    <string name="no_account">New to MediCare?</string>
     <string name="login_no_token">Sign-in didn\'t return a session. Please try again.</string>
 
     <!-- Signup -->

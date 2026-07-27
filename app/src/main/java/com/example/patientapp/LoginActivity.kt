@@ -2,16 +2,21 @@ package com.example.patientapp
 
 import android.content.Intent
 import android.os.Bundle
+import android.view.View
+import android.view.inputmethod.EditorInfo
 import android.widget.Button
 import android.widget.EditText
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.widget.doAfterTextChanged
 import com.example.patientapp.data.SessionManager
 import com.example.patientapp.network.ApiClient
 import com.example.patientapp.network.ApiResponseParser
 import com.example.patientapp.network.ApiResult
 import com.example.patientapp.validation.InputValidator
+import com.google.android.material.progressindicator.LinearProgressIndicator
+import com.google.android.material.textfield.TextInputLayout
 import okhttp3.Call
 import org.json.JSONObject
 
@@ -19,6 +24,9 @@ class LoginActivity : AppCompatActivity() {
 
     private lateinit var emailEditText: EditText
     private lateinit var passwordEditText: EditText
+    private lateinit var emailLayout: TextInputLayout
+    private lateinit var passwordLayout: TextInputLayout
+    private lateinit var progress: LinearProgressIndicator
     private lateinit var loginButton: Button
     private lateinit var signupRedirect: TextView
     private lateinit var session: SessionManager
@@ -34,6 +42,21 @@ class LoginActivity : AppCompatActivity() {
         passwordEditText = findViewById(R.id.passwordEditText)
         loginButton = findViewById(R.id.loginButton)
         signupRedirect = findViewById(R.id.signupRedirect)
+        emailLayout = findViewById(R.id.emailLayout)
+        passwordLayout = findViewById(R.id.passwordLayout)
+        progress = findViewById(R.id.loginProgress)
+
+        // Clear a field's error as soon as the user starts correcting it.
+        emailEditText.doAfterTextChanged { emailLayout.error = null }
+        passwordEditText.doAfterTextChanged { passwordLayout.error = null }
+        passwordEditText.setOnEditorActionListener { _, actionId, _ ->
+            if (actionId == EditorInfo.IME_ACTION_DONE) {
+                attemptLogin()
+                true
+            } else {
+                false
+            }
+        }
 
         loginButton.setOnClickListener { attemptLogin() }
         signupRedirect.setOnClickListener {
@@ -48,8 +71,8 @@ class LoginActivity : AppCompatActivity() {
 
         val emailError = InputValidator.email(email).errorOrNull
         val passwordError = InputValidator.loginPassword(password).errorOrNull
-        emailEditText.error = emailError
-        passwordEditText.error = passwordError
+        emailLayout.error = emailError
+        passwordLayout.error = passwordError
         when {
             emailError != null -> emailEditText.requestFocus()
             passwordError != null -> passwordEditText.requestFocus()
@@ -90,6 +113,7 @@ class LoginActivity : AppCompatActivity() {
         loginButton.isEnabled = !loading
         emailEditText.isEnabled = !loading
         passwordEditText.isEnabled = !loading
+        progress.visibility = if (loading) View.VISIBLE else View.GONE
         loginButton.text = getString(if (loading) R.string.login_in_progress else R.string.login)
     }
 
