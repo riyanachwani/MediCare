@@ -14,6 +14,27 @@
 
     <!-- Signup -->
     <string name="signup">Sign Up</string>
+    <string name="signup_title">Create your account</string>
+    <string name="signup_subtitle">It takes about a minute. Fields marked optional can be left empty.</string>
+    <string name="section_personal">Personal details</string>
+    <string name="section_account">Account and contact</string>
+    <string name="section_address">Address</string>
+    <string name="section_appointment">First appointment</string>
+    <string name="hint_first_name">First name</string>
+    <string name="hint_last_name">Last name</string>
+    <string name="hint_dob">Date of birth</string>
+    <string name="hint_sex">Sex</string>
+    <string name="hint_mobile">Mobile number</string>
+    <string name="hint_address1">Address line 1</string>
+    <string name="hint_address2">Address line 2</string>
+    <string name="hint_city">City</string>
+    <string name="hint_start_time">Preferred start time</string>
+    <string name="helper_dob">Tap to pick a date</string>
+    <string name="helper_password">At least 8 characters, with letters and numbers</string>
+    <string name="helper_optional">Optional</string>
+    <string name="helper_start_time">Tap to pick a time</string>
+    <string name="pick_dob">Select your date of birth</string>
+    <string name="pick_start_time">Select a start time</string>
     <string name="signup_in_progress">Creating account…</string>
     <string name="signup_success">Account created. Please log in.</string>
     <string name="signup_fix_fields">Please fix the highlighted fields.</string>
