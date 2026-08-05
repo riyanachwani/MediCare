@@ -9,8 +9,10 @@ import android.net.NetworkCapabilities
 import android.os.Build
 import android.os.Bundle
 import android.util.Log
+import android.view.LayoutInflater
 import android.view.View
 import android.widget.Button
+import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
@@ -25,7 +27,9 @@ import com.example.patientapp.network.ApiClient
 import com.example.patientapp.network.SocketMessage
 import com.example.patientapp.network.SocketMessageParser
 import com.google.android.fhir.datacapture.QuestionnaireFragment
-import com.google.android.material.floatingactionbutton.FloatingActionButton
+import com.google.android.material.appbar.MaterialToolbar
+import com.google.android.material.bottomsheet.BottomSheetDialog
+import com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
 import kotlinx.coroutines.launch
 import org.hl7.fhir.r4.model.Questionnaire
 import org.hl7.fhir.r4.model.QuestionnaireResponse
@@ -35,11 +39,9 @@ import java.util.Date
 class DashboardActivity : AppCompatActivity(), WebSocketMessageListener {
 
     private lateinit var submitButton: Button
-    private lateinit var btnSendMessage: Button
     private lateinit var fetchDataButton: Button
-    private lateinit var fhirDataText: TextView
-    private lateinit var btnLogout: Button
-    private lateinit var fabChat: FloatingActionButton
+    private lateinit var liveStatus: TextView
+    private lateinit var fabChat: ExtendedFloatingActionButton
 
     private lateinit var session: SessionManager
     private lateinit var submissionStore: SubmissionStore
@@ -73,25 +75,35 @@ class DashboardActivity : AppCompatActivity(), WebSocketMessageListener {
 
         submitButton = findViewById(R.id.submit_button)
         fetchDataButton = findViewById(R.id.fetch_data_button)
-        fhirDataText = findViewById(R.id.fhir_data_text)
-        btnLogout = findViewById(R.id.btnLogout)
+        liveStatus = findViewById(R.id.live_status)
         fabChat = findViewById(R.id.fabChat)
-        btnSendMessage = findViewById(R.id.btnSendMessage)
 
         submissionStore = SubmissionStore(filesDir)
         notificationHelper = NotificationHelper(this)
 
+        val toolbar = findViewById<MaterialToolbar>(R.id.toolbar)
+        toolbar.setOnMenuItemClickListener { item ->
+            if (item.itemId == R.id.action_logout) {
+                logoutUser()
+                true
+            } else {
+                false
+            }
+        }
+
+        val name = session.userEmail?.substringBefore('@')?.takeIf { it.isNotBlank() }
+        if (name != null) {
+            findViewById<TextView>(R.id.greeting_text).text = getString(R.string.dashboard_greeting, name)
+        }
+
         fetchDataButton.visibility = if (submissionStore.load() != null) View.VISIBLE else View.GONE
-        fhirDataText.visibility = View.GONE
 
         // Only add the form the first time; on rotation the fragment manager restores it with its answers.
         if (savedInstanceState == null) loadQuestionnaireFragment()
 
         submitButton.setOnClickListener { submitForm() }
         fetchDataButton.setOnClickListener { showSavedSubmission() }
-        btnLogout.setOnClickListener { logoutUser() }
         fabChat.setOnClickListener { startActivity(Intent(this, ChatActivity::class.java)) }
-        btnSendMessage.setOnClickListener { sendTestMessage() }
 
         askForNotificationPermission()
         setupWebSocket()
@@ -156,26 +168,31 @@ class DashboardActivity : AppCompatActivity(), WebSocketMessageListener {
         }
     }
 
+    /** Shows the saved answers in a bottom sheet, one labelled row per question. */
     private fun showSubmission(response: QuestionnaireResponse) {
-        val lines = QuestionnaireSummary.summarize(questionnaire, response)
-            .joinToString("\n") { line ->
-                "${line.label}: ${line.value ?: getString(R.string.not_answered)}"
-            }
-        val savedAt = submissionStore.lastSavedAt()?.let {
-            DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(Date(it))
+        val view = LayoutInflater.from(this).inflate(R.layout.bottom_sheet_submission, null)
+        val rows = view.findViewById<LinearLayout>(R.id.submission_rows)
+        QuestionnaireSummary.summarize(questionnaire, response).forEach { line ->
+            val row = LayoutInflater.from(this).inflate(R.layout.item_submission_row, rows, false)
+            row.findViewById<TextView>(R.id.row_label).text = line.label
+            row.findViewById<TextView>(R.id.row_value).text = line.value ?: getString(R.string.not_answered)
+            rows.addView(row)
         }
-        fhirDataText.text = buildString {
-            append(getString(R.string.saved_submission_title))
-            if (savedAt != null) append(" · ").append(savedAt)
-            append("\n\n").append(lines)
+        val savedAt = view.findViewById<TextView>(R.id.submission_saved_at)
+        val savedAtMillis = submissionStore.lastSavedAt()
+        if (savedAtMillis != null) {
+            savedAt.text = getString(
+                R.string.saved_at,
+                DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(Date(savedAtMillis)),
+            )
+        } else {
+            savedAt.visibility = View.GONE
         }
-        fhirDataText.visibility = View.VISIBLE
-    }
 
-    private fun sendTestMessage() {
-        val frame = SocketMessageParser.textFrame(getString(R.string.test_message))
-        val sent = webSocketService?.sendMessage(frame) == true
-        if (!sent) showToast(getString(R.string.not_connected))
+        BottomSheetDialog(this).apply {
+            setContentView(view)
+            show()
+        }
     }
 
     /**
@@ -214,6 +231,7 @@ class DashboardActivity : AppCompatActivity(), WebSocketMessageListener {
 
     private fun setupWebSocket() {
         if (!isInternetAvailable()) {
+            liveStatus.setText(R.string.live_offline)
             showToast(getString(R.string.offline_realtime))
             return
         }
@@ -231,14 +249,17 @@ class DashboardActivity : AppCompatActivity(), WebSocketMessageListener {
     // WebSocketMessageListener: WebSocketServices delivers these on the main thread.
     override fun onConnected() {
         Log.i(TAG, "Real-time connection open")
+        liveStatus.setText(R.string.live_connected)
     }
 
     override fun onDisconnected() {
         Log.i(TAG, "Real-time connection closed")
+        liveStatus.setText(R.string.live_offline)
     }
 
     override fun onError(error: String) {
         Log.w(TAG, "Real-time connection error: $error")
+        liveStatus.setText(R.string.live_offline)
     }
 
     override fun onMessageReceived(message: String) {

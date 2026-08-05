@@ -48,8 +48,8 @@
     <string name="no_saved_submission">There's no saved submission yet.</string>
     <string name="saved_submission_unreadable">The saved submission couldn't be read, so it was removed.</string>
     <string name="saved_submission_title">Your latest submission</string>
+    <string name="saved_at">Saved %1$s</string>
     <string name="not_answered">Not answered</string>
-    <string name="test_message">Hello from MediCare!</string>
     <string name="not_connected">Not connected right now. Please try again in a moment.</string>
     <string name="logged_out">You've been logged out.</string>
     <string name="offline_realtime">You\'re offline, so live messages are paused. Reopen the app once you\'re back online.</string>
@@ -68,4 +68,14 @@
     <string name="feature_account_body">Sign in to keep your forms and messages in one place.</string>
     <string name="create_account">Create account</string>
     <string name="have_account">I already have an account</string>
+    <string name="logout">Log out</string>
+    <string name="dashboard_greeting_generic">Hello!</string>
+    <string name="dashboard_greeting">Hello, %1$s</string>
+    <string name="dashboard_subtitle">Complete your registration form and submit it when you\'re ready.</string>
+    <string name="live_connecting">Connecting to live updates…</string>
+    <string name="live_connected">Live updates on</string>
+    <string name="live_offline">Live updates paused</string>
+    <string name="view_saved">View saved</string>
+    <string name="submit_form">Submit form</string>
+    <string name="open_chat">Ask MediCare</string>
 </resources>
