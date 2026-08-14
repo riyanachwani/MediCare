@@ -78,4 +78,19 @@
     <string name="view_saved">View saved</string>
     <string name="submit_form">Submit form</string>
     <string name="open_chat">Ask MediCare</string>
+
+    <!-- Chat -->
+    <string name="back">Back</string>
+    <string name="chat_title">MediCare Assistant</string>
+    <string name="chat_status_connecting">Connecting…</string>
+    <string name="chat_status_online">Online</string>
+    <string name="chat_status_offline">Offline. Messages can\'t be sent right now.</string>
+    <string name="chat_empty_title">How can we help today?</string>
+    <string name="chat_empty_body">Send a message or tap a question to get started. Replies appear here as they arrive.</string>
+    <string name="chat_suggest_appointment">Book an appointment</string>
+    <string name="chat_suggest_medication">Ask about my medication</string>
+    <string name="chat_suggest_form">Help with my form</string>
+    <string name="chat_hint">Type a message</string>
+    <string name="chat_send">Send message</string>
+    <string name="chat_not_sent">Not sent · %1$s</string>
 </resources>
