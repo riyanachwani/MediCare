@@ -54,6 +54,8 @@
     <string name="logged_out">You've been logged out.</string>
     <string name="offline_realtime">You\'re offline, so live messages are paused. Reopen the app once you\'re back online.</string>
     <string name="message_received">New message: %1$s</string>
+    <string name="notification_channel_name">Messages</string>
+    <string name="notification_channel_description">New messages from MediCare</string>
     <string name="notification_title">New message from MediCare</string>
 
     <!-- Welcome -->
