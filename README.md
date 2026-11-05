@@ -9,7 +9,7 @@ MediCare is an Android app, written in Kotlin, for collecting patient informatio
 - **Persistent session.** The access token is kept in `SharedPreferences` and is excluded from cloud backup and device transfer. Logging out always clears the session on the device, even when the server can't be reached.
 - **FHIR intake questionnaire.** `res/raw/patient_form.json` is a FHIR `Questionnaire` in two sections, *About you* and *Health details* (blood group, reason for visit, allergies, current medications). It is rendered with `QuestionnaireFragment`. On submit, the app lists any required answers still missing. Otherwise it encodes the `QuestionnaireResponse` with the HAPI FHIR JSON parser, saves it on the device and shows a summary.
 - **View saved answers.** "View saved" reopens the last submission with the time it was saved.
-- **Live chat.** A chat screen with message bubbles, delivery status (sending, sent, not sent), quick-start suggestions and a connection indicator. The WebSocket client reconnects with exponential backoff (2 s up to 30 s, at most 6 tries) and stops cleanly when you leave.
+- **Live chat.** A chat screen with message bubbles, a "Not sent" marker when a message can't go out, quick-start suggestions and a connection indicator. The WebSocket client reconnects with exponential backoff (2 s up to 30 s, at most 6 tries) and stops cleanly when you leave.
 - **Notifications.** Messages that arrive while the app is in the background show as notifications. On Android 13 and later, the app asks for the notification permission and respects the answer.
 - **Light and dark themes.** Both follow the system setting.
 
